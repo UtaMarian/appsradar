@@ -1,0 +1,19 @@
+# Dependențe
+node_modules/
+
+# Date locale și rezultate generate
+data/
+rezultate/
+*.log
+
+# Secrete (parola de aplicație pentru email)
+email.json
+.env
+.env.*
+
+# Sistem / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

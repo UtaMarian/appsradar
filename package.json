@@ -1,0 +1,18 @@
+{
+  "name": "apps-radar",
+  "version": "1.0.0",
+  "description": "Radar zilnic de apartamente noi in Bucuresti, filtrate dupa preferinte",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "radar": "node src/radar.mjs",
+    "test-email": "node src/radar.mjs --test-email",
+    "dry": "node src/radar.mjs --dry-run"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.3"
+  }
+}

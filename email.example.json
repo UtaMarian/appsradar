@@ -1,0 +1,7 @@
+{
+  "provider": "gmail",
+  "user": "adresa-ta@gmail.com",
+  "password": "parola-de-aplicatie",
+  "to": "destinatar@example.com",
+  "sendWhenEmpty": true
+}

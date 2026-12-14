@@ -1,0 +1,63 @@
+{
+  "maxResults": 20,
+  "maxAgeHours": 72,
+
+  "price": { "min": 100000, "max": 135000 },
+  "area": { "min": 45, "max": 70 },
+  "rooms": 2,
+
+  "minYear": 2010,
+  "acceptUnderConstruction": true,
+  "keepUnknownYearIfLooksNew": true,
+
+  "floor": {
+    "excludeGround": true,
+    "excludeBasement": true,
+    "excludeAttic": true,
+    "excludeLast": true,
+    "keepIfTotalFloorsUnknown": true
+  },
+
+  "metroMaxMeters": 500,
+
+  "zones": [
+    { "name": "Lujerului",          "keywords": ["lujerului"],                  "circles": [[44.43438, 26.03258, 900]] },
+    { "name": "Gorjului",           "keywords": ["gorjului"],                   "circles": [[44.43421, 26.02128, 900]] },
+    { "name": "Păcii",              "keywords": ["pacii"],                      "circles": [[44.43391, 26.00413, 900]] },
+    { "name": "Drumul Taberei",     "keywords": ["drumul taberei", "romancierilor", "\\bfavorit\\b", "moghioros", "tudor vladimirescu"],
+                                    "circles": [[44.41981, 26.02838, 1500], [44.42400, 26.04900, 900]] },
+    { "name": "Brâncuși",           "keywords": ["brancusi"],                   "circles": [[44.41912, 26.02029, 900]] },
+    { "name": "Prelungirea Ghencea (spre oraș)", "keywords": ["prelungirea ghencea"], "circles": [[44.40950, 26.00700, 1000]],
+                                    "textOnlyWarning": "verifică pe hartă să nu fie spre centură" },
+    { "name": "Ghencea",            "keywords": ["(?<!prelungirea )ghencea"],   "circles": [[44.41350, 26.04000, 1100]] },
+    { "name": "Parc Sebastian",     "keywords": ["sebastian"],                  "circles": [[44.41504, 26.06911, 800]] },
+    { "name": "13 Septembrie",      "keywords": ["13 septembrie"],              "circles": [[44.42430, 26.08000, 900]] },
+    { "name": "Grozăvești",         "keywords": ["grozavesti"],                 "circles": [[44.44274, 26.06036, 900]] },
+    { "name": "Basarab",            "keywords": ["\\bbasarab\\b"],              "circles": [[44.45079, 26.06842, 900]] },
+    { "name": "Viilor",             "keywords": ["viilor"],                     "circles": [[44.40930, 26.09120, 800]] },
+    { "name": "Strada Progresului", "keywords": ["progresului"],                "circles": [[44.41520, 26.07870, 800]] },
+    { "name": "Lacul Morii",        "keywords": ["lacul morii"],                "circles": [[44.45419, 26.02578, 1300]] }
+  ],
+
+  "metroOnlyStations": [
+    { "name": "Republica",           "keywords": ["republica"] },
+    { "name": "Nicolae Teclu",       "keywords": ["teclu"] },
+    { "name": "1 Decembrie 1918",    "keywords": ["1 decembrie"] },
+    { "name": "Nicolae Grigorescu",  "keywords": ["grigorescu"] },
+    { "name": "Dristor",             "keywords": ["dristor"] },
+    { "name": "Mihai Bravu",         "keywords": ["mihai bravu"] },
+    { "name": "Timpuri Noi",         "keywords": ["timpuri noi"] },
+    { "name": "Titan",               "keywords": ["titan"] },
+    { "name": "Costin Georgian",     "keywords": ["costin georgian"] },
+    { "name": "Pantelimon",          "keywords": ["pantelimon"] },
+    { "name": "Preciziei",           "keywords": ["preciziei"] },
+    { "name": "Râul Doamnei",        "keywords": ["raul doamnei"] },
+    { "name": "Valea Ialomiței",     "keywords": ["valea ialomitei"] }
+  ],
+
+  "metroTextOnlyExclude": ["pallady", "gura ariesului", "\\bikea\\b"],
+
+  "sources": { "storia": true, "olx": true, "imoradar24": true },
+  "requestDelayMs": 1200,
+  "maxPagesPerSource": 8
+}
