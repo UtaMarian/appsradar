@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar apartamente</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/logo.png">
+<meta name="theme-color" content="#3b2f2a">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#/rulari"><img src="/logo.png" alt="" width="36" height="36"><span>Radar<b>apartamente</b></span></a>
+  <nav>
+    <a href="#/rulari" data-tab="rulari">Istoric rulări</a>
+    <a href="#/urmarite" data-tab="urmarite">Urmărite <span id="watchCount" class="pill"></span></a>
+    <a href="#/vizionari" data-tab="vizionari">Vizionări <span id="viewCount" class="pill"></span></a>
+  </nav>
+  <div class="runbox">
+    <span id="lastCheck" class="lastcheck"></span>
+    <button id="runDry" class="ghost" title="Caută acum fără să marcheze anunțurile ca văzute și fără email">Rulare test</button>
+    <button id="runFull" title="Rulare normală: marchează anunțurile ca văzute și trimite emailul">Rulează acum</button>
+  </div>
+</header>
+<div id="runlog" hidden><div class="runlog-head"><strong id="runlogTitle">Rulare în curs…</strong><button id="runlogClose" class="ghost small">Închide</button></div><pre></pre></div>
+<main id="app"></main>
+<div id="toast" hidden></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

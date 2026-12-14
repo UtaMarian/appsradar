@@ -55,7 +55,7 @@ export async function fetchImoradar(cfg, _cache, log) {
       const yb = (h.year_built || '').toLowerCase();
       out.push({
         id: `imoradar:${l.id}`, source: `Imoradar24 (${l.sourceName || src.sourceName || '?'})`,
-        url: l.url,
+        url: l.url?.startsWith('/') ? `https://www.imoradar24.ro${l.url}` : l.url, // unele linkuri vin relative
         title: l.title || l.heading,
         price: parseNumber(l.price),
         area: parseNumber(h.usable_surface),

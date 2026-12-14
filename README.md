@@ -1,6 +1,6 @@
 # Radar apartamente
 
-Caută zilnic apartamente **noi** pe Storia, OLX și Imoradar24 (care include și anunțurile de pe Imobiliare.ro), le filtrează după preferințele din `config.json`, elimină duplicatele și îți arată **top 20** după scor.
+Caută zilnic apartamente **noi** pe Storia, OLX, Imoradar24 (care include și anunțurile de pe Imobiliare.ro), Homezz și Anuntul.ro, le filtrează după preferințele din `config.json`, elimină duplicatele și îți arată **top 20** după scor.
 
 ## Cum îl folosești
 
@@ -8,9 +8,24 @@ Caută zilnic apartamente **noi** pe Storia, OLX și Imoradar24 (care include ș
 |---|---|
 | Rulare acum + deschide raportul | dublu-click pe `ruleaza.cmd` |
 | Test fără să marchez anunțurile ca văzute | `node src/radar.mjs --dry-run` |
-| Programare zilnică la 08:00 | `powershell -ExecutionPolicy Bypass -File programeaza.ps1` |
-| Altă oră | `... programeaza.ps1 -Ora 07:30` |
+| **Pornire automată la logare în Windows** (interfața în fundal + o rulare) | `powershell -ExecutionPolicy Bypass -File programeaza.ps1` |
+| Pornește-o acum, fără repornire | `Start-ScheduledTask -TaskName 'Radar apartamente'` |
 | Oprire programare | `... programeaza.ps1 -Sterge` |
+| Interfața web (istoric, urmărite, vizionări) | dublu-click pe `interfata.cmd` sau `npm run web` → http://localhost:5178 |
+
+## Alerte și urmărirea prețului
+
+- Programarea (`programeaza.ps1`) pornește interfața web la logare, ascunsă, și face o rulare la 2 minute după logare. Acea rulare trimite email **doar** dacă găsește anunțuri noi sau schimbări la anunțurile urmărite (subiectul începe cu 🔔). În rest, radarul rulează doar când apeși „Rulează acum” în interfață.
+- `interfata.cmd` doar deschide browserul dacă interfața rulează deja.
+- **Anunțurile urmărite** sunt verificate cel mult o dată la `watch.checkEveryHours` (4 h). Dacă prețul se schimbă cu cel puțin `watch.minPriceChange` (500 €) sau anunțul dispare (vândut/retras), primești email. Istoricul de preț e pe pagina anunțului în interfață, cu butonul „Verifică acum”. Anunțurile „respins” sau „cumpărat” nu mai sunt verificate.
+- Două rulări nu pornesc niciodată în paralel (`data/radar.lock`).
+
+## Interfața web
+
+- **Istoric rulări:** fiecare rulare e salvată în `data/runs/`; le vezi grupate pe zile. Pe fiecare anunț ai **☆ Urmărește** și **Ignoră** (Ignoră scrie în `data/ignorate.txt`).
+- **Urmărite:** anunțurile urmărite, grupate pe status (nou → de contactat → vizionare programată → vizionat → ofertă → cumpărat/respins). Fiecare are dată și oră de vizionare, contact, notițe, plusuri/minusuri, notă 1-5, checklist de vizionare și cost total estimat. Totul se salvează automat în `data/watchlist.json`.
+- **Vizionări:** vizionările programate în ordine, cu export `.ics` (Google Calendar, Outlook, telefon) și link „+ Google Calendar” pe fiecare.
+- Poți porni o rulare și din interfață („Rulare test” nu marchează nimic și nu trimite email).
 
 Rezultatele se salvează în `rezultate/AAAA-LL-ZZ.html`; ultimul raport e mereu în `rezultate/ultimul.html`.
 
@@ -57,5 +72,6 @@ Fișierul `email.json` conține parola de aplicație: nu-l trimite nimănui. O p
 ## Note
 
 - Cererile sunt rare (o pagină la ~1,2 secunde) și doar pentru uz personal. Dacă un site își schimbă structura, sursa respectivă dă eroare, iar eroarea apare în statisticile raportului; celelalte surse merg în continuare.
-- Imobiliare.ro blochează accesul automat direct, așa că anunțurile de acolo vin prin Imoradar24.
+- Imobiliare.ro blochează accesul automat direct, așa că anunțurile de acolo vin prin Imoradar24. Publi24 blochează și el accesul automat, la fel Romimo (aceeași platformă). Codul pentru Romimo există (`src/sources/romimo.mjs`), dar e oprit în `config.json` (`"romimo": false`); îl poți încerca din nou punând `true`.
+- Anuntul.ro nu are filtre în adresă: radarul citește cele mai noi pagini și filtrează local. Agențiile reactualizează anunțurile zilnic, deci data de acolo e a reactualizării; anunțurile deja văzute sunt recunoscute după istoric.
 - Prima rulare durează ~6 minute (citește detaliile fiecărui anunț Storia). Următoarele durează 1-2 minute, pentru că detaliile sunt păstrate în cache.

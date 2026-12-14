@@ -57,7 +57,12 @@
 
   "metroTextOnlyExclude": ["pallady", "gura ariesului", "\\bikea\\b"],
 
-  "sources": { "storia": true, "olx": true, "imoradar24": true },
+  "sources": { "storia": true, "olx": true, "imoradar24": true, "homezz": true, "anuntul": true, "romimo": false },
   "requestDelayMs": 1200,
-  "maxPagesPerSource": 8
+  "maxPagesPerSource": 8,
+  "anuntulMaxPages": 15,
+  "romimoMaxPages": 15,
+  "romimoMaxDetailsPerRun": 60,
+
+  "watch": { "enabled": true, "checkEveryHours": 4, "minPriceChange": 500 }
 }

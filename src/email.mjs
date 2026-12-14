@@ -45,9 +45,28 @@ function card(l, i) {
 </td></tr>`;
 }
 
-export function renderEmail({ results, date, cfg, stats }) {
+const changeLine = c => c.type === 'pret'
+  ? `${c.new < c.old ? '📉' : '📈'} ${fmt(c.old)} € → <b>${fmt(c.new)} €</b> (${c.new < c.old ? '−' : '+'}${fmt(Math.abs(c.new - c.old))} €)`
+  : c.type === 'disparut' ? '❌ Anunțul nu mai e online (probabil vândut sau retras)'
+  : `↩ Anunțul e din nou online${c.new ? ` · ${fmt(c.new)} €` : ''}`;
+
+function changesBlock(changes) {
+  if (!changes?.length) return '';
+  return `
+  <tr><td style="padding:0 0 14px">
+   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #1f6f5c;border-radius:10px;background:#eef4f1">
+    <tr><td style="padding:12px 14px;font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#1d1d1b;line-height:1.5">
+     <div style="font-weight:700;margin-bottom:6px">Schimbări la anunțurile urmărite</div>
+     ${changes.map(c => `<div style="margin:6px 0"><a href="${e(c.url)}" style="color:#1d1d1b;font-weight:600">${e(c.title || c.id)}</a><br>${changeLine(c)}</div>`).join('')}
+    </td></tr>
+   </table>
+  </td></tr>`;
+}
+
+export function renderEmail({ results, changes = [], date, cfg, stats }) {
   const intro = results.length
     ? `${results.length} anunțuri noi din ultimele ${cfg.maxAgeHours} h, ordonate după scor.`
+    : changes.length ? 'Niciun anunț nou, dar s-a schimbat ceva la anunțurile urmărite.'
     : 'Niciun anunț nou azi care să corespundă filtrelor.';
   const errors = stats.errors.length
     ? `<p style="color:#9a5b00;font-size:13px">Surse cu probleme: ${e(stats.errors.join(' · '))}</p>` : '';
@@ -61,6 +80,7 @@ export function renderEmail({ results, date, cfg, stats }) {
    <div style="font-size:12px;color:#6b6a66;margin-top:2px">2 camere · ${fmt(cfg.price.min)}–${fmt(cfg.price.max)} € · ${cfg.area.min}–${cfg.area.max} m² · bloc ${cfg.minYear}+ · etaj intermediar</div>
    ${errors}
   </td></tr>
+  ${changesBlock(changes)}
   ${results.map(card).join('')}
   <tr><td style="font-family:Segoe UI,Arial,sans-serif;font-size:12px;color:#6b6a66;padding-top:6px">
    Colectate: ${Object.entries(stats.perSource).map(([k, v]) => `${e(k)} ${v}`).join(' · ')} · trecute de filtre: ${stats.passed} · noi: ${stats.fresh}.<br>
@@ -71,18 +91,32 @@ export function renderEmail({ results, date, cfg, stats }) {
 </body></html>`;
 }
 
-function renderText({ results, date }) {
+function renderText({ results, changes = [], date }) {
+  const strip = s => s.replace(/<[^>]+>/g, '');
   return [`Radar apartamente · ${date}`, '',
+    ...(changes.length ? ['Schimbări la anunțurile urmărite:', ...changes.map(c => `- ${c.title || c.id}: ${strip(changeLine(c))}\n  ${c.url}`), ''] : []),
     ...results.map((l, i) => `#${i + 1} ${fmt(l.price)} € · ${fmt(l.area)} m² · ${l.zone} · ${floorLabel(l)} · ${yearLabel(l)}\n${l.title}\n${l.url}\n`),
   ].join('\n');
 }
 
+function subjectFor({ results, changes = [], date, alert }) {
+  const n = results.length;
+  const drops = changes.filter(c => c.type === 'pret' && c.new < c.old).length;
+  const other = changes.length - drops;
+  const parts = [];
+  if (n) parts.push(n === 1 ? '1 apartament nou' : `${n} apartamente noi`);
+  if (drops) parts.push(drops === 1 ? '📉 1 preț scăzut' : `📉 ${drops} prețuri scăzute`);
+  if (other) parts.push(other === 1 ? '1 schimbare la urmărite' : `${other} schimbări la urmărite`);
+  if (!parts.length) return `Radar apartamente · nimic nou · ${date}`;
+  const when = alert ? new Date().toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' }) : date;
+  return `${alert ? '🔔' : '🏠'} ${parts.join(' · ')} · ${when}`;
+}
+
 export async function sendEmail(ecfg, data) {
-  const n = data.results.length;
   await transport(ecfg).sendMail({
     from: ecfg.from || `Radar apartamente <${ecfg.user}>`,
     to: ecfg.to || ecfg.user,
-    subject: n ? `🏠 ${n} apartamente noi · ${data.date}` : `Radar apartamente · nimic nou · ${data.date}`,
+    subject: subjectFor(data),
     html: renderEmail(data),
     text: renderText(data),
   });

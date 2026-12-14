@@ -10,7 +10,8 @@
   "scripts": {
     "radar": "node src/radar.mjs",
     "test-email": "node src/radar.mjs --test-email",
-    "dry": "node src/radar.mjs --dry-run"
+    "dry": "node src/radar.mjs --dry-run",
+    "web": "node src/server.mjs"
   },
   "dependencies": {
     "nodemailer": "^10.6.3"

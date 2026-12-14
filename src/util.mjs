@@ -6,8 +6,11 @@ let lastRequest = 0;
 let delayMs = 1200;
 export function setRequestDelay(ms) { delayMs = ms; }
 
-/** GET cu pauză între cereri (ca să nu încărcăm site-urile) și 2 reîncercări. */
-export async function fetchText(url) {
+/**
+ * GET cu pauză între cereri (ca să nu încărcăm site-urile) și 2 reîncercări.
+ * Întoarce {status, url (după redirecționări), text}; 404/410 -> text null.
+ */
+export async function fetchPage(url) {
   let lastErr;
   for (let attempt = 0; attempt < 3; attempt++) {
     const wait = lastRequest + delayMs - Date.now();
@@ -18,15 +21,19 @@ export async function fetchText(url) {
         headers: { 'User-Agent': UA, 'Accept-Language': 'ro-RO,ro;q=0.9,en;q=0.8', Accept: 'text/html,application/json' },
         signal: AbortSignal.timeout(30000),
       });
-      if (res.status === 404 || res.status === 410) return null;
+      if (res.status === 404 || res.status === 410) return { status: res.status, url: res.url, text: null };
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.text();
+      return { status: res.status, url: res.url, text: await res.text() };
     } catch (e) {
       lastErr = e;
       await sleep(2000 * (attempt + 1));
     }
   }
   throw new Error(`${url}: ${lastErr?.message}`);
+}
+
+export async function fetchText(url) {
+  return (await fetchPage(url)).text;
 }
 
 /** Text fără diacritice, litere mici, spații normalizate. */
