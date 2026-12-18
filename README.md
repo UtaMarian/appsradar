@@ -8,14 +8,16 @@ Caută zilnic apartamente **noi** pe Storia, OLX, Imoradar24 (care include și a
 |---|---|
 | Rulare acum + deschide raportul | dublu-click pe `ruleaza.cmd` |
 | Test fără să marchez anunțurile ca văzute | `node src/radar.mjs --dry-run` |
-| **Pornire automată la logare în Windows** (interfața în fundal + o rulare) | `powershell -ExecutionPolicy Bypass -File programeaza.ps1` |
-| Pornește-o acum, fără repornire | `Start-ScheduledTask -TaskName 'Radar apartamente'` |
+| **Interfața în IIS, pornită continuu** (recomandat; PowerShell ca Administrator) | `powershell -ExecutionPolicy Bypass -File instaleaza-iis.ps1` |
+| Scoate din IIS | `... instaleaza-iis.ps1 -Dezinstaleaza` |
+| Alternativ, fără IIS: pornire la logare din Task Scheduler | `powershell -ExecutionPolicy Bypass -File programeaza.ps1` |
 | Oprire programare | `... programeaza.ps1 -Sterge` |
 | Interfața web (istoric, urmărite, vizionări) | dublu-click pe `interfata.cmd` sau `npm run web` → http://localhost:5178 |
 
 ## Alerte și urmărirea prețului
 
-- Programarea (`programeaza.ps1`) pornește interfața web la logare, ascunsă, și face o rulare la 2 minute după logare. Acea rulare trimite email **doar** dacă găsește anunțuri noi sau schimbări la anunțurile urmărite (subiectul începe cu 🔔). În rest, radarul rulează doar când apeși „Rulează acum” în interfață.
+- **IIS** (`instaleaza-iis.ps1`): site-ul „Radar apartamente” pe http://localhost:5178, doar de pe acest calculator. IIS pornește node prin „ASP.NET Core Module V2” odată cu Windows (și înainte de logare), îl ține pornit și îl repornește dacă se oprește. La fiecare pornire a serverului se face o rulare (email doar dacă e ceva nou). Jurnalele node sunt în `rezultate/iis/`. Scriptul șterge programarea din Task Scheduler, ca să nu se dubleze rularea. După `git pull` cu modificări la server: reciclează application pool-ul `RadarApartamente` din IIS Manager.
+- Alternativ, programarea (`programeaza.ps1`) pornește interfața web la logare, ascunsă, și face o rulare la 2 minute după logare. Acea rulare trimite email **doar** dacă găsește anunțuri noi sau schimbări la anunțurile urmărite (subiectul începe cu 🔔). În rest, radarul rulează doar când apeși „Rulează acum” în interfață.
 - `interfata.cmd` doar deschide browserul dacă interfața rulează deja.
 - **Anunțurile urmărite** sunt verificate cel mult o dată la `watch.checkEveryHours` (4 h). Dacă prețul se schimbă cu cel puțin `watch.minPriceChange` (500 €) sau anunțul dispare (vândut/retras), primești email. Istoricul de preț e pe pagina anunțului în interfață, cu butonul „Verifică acum”. Anunțurile „respins” sau „cumpărat” nu mai sunt verificate.
 - Două rulări nu pornesc niciodată în paralel (`data/radar.lock`).

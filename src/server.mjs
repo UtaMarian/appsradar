@@ -12,7 +12,9 @@ const RUNS = path.join(DATA, 'runs');
 const WEB = path.join(ROOT, 'src', 'web');
 const WATCH = path.join(DATA, 'watchlist.json');
 const IGNORED = path.join(DATA, 'ignorate.txt');
-const PORT = Number(process.env.PORT) || 5178;
+// Sub IIS (ASP.NET Core Module) portul intern vine în ASPNETCORE_PORT; IIS ascultă pe 5178 și trimite cererile aici.
+const BEHIND_IIS = !!(process.env.ASPNETCORE_PORT || process.env.HTTP_PLATFORM_PORT);
+const PORT = Number(process.env.ASPNETCORE_PORT || process.env.HTTP_PLATFORM_PORT || process.env.PORT) || 5178;
 fs.mkdirSync(RUNS, { recursive: true });
 
 const readJson = (f, def) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return def; } };
@@ -200,9 +202,11 @@ async function api(req, res, parts) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
-    // protecție simplă: doar cereri de pe aceeași origine pot modifica date
-    if (req.method !== 'GET' && req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) {
-      return send(res, 403, { error: 'origine nepermisă' });
+    // protecție simplă: doar paginile de pe acest calculator pot modifica date (nu alte site-uri deschise în browser)
+    if (req.method !== 'GET' && req.headers.origin) {
+      const o = new URL(req.headers.origin);
+      const local = ['localhost', '127.0.0.1', '[::1]'].includes(o.hostname);
+      if (!local && o.host !== req.headers.host) return send(res, 403, { error: 'origine nepermisă' });
     }
     const parts = url.pathname.split('/');
     if (parts[1] === 'api') return await api(req, res, parts);
@@ -218,19 +222,19 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-const url = `http://localhost:${PORT}`;
+const url = `http://localhost:${BEHIND_IIS ? 5178 : PORT}`;
 const openBrowser = () => exec(process.platform === 'win32' ? `start "" "${url}"` : `xdg-open "${url}"`);
 
-// dacă interfața rulează deja (pornită automat la logare), doar deschidem browserul
+// dacă interfața rulează deja (pornită de IIS sau la logare), doar deschidem browserul
 server.on('error', e => {
-  if (e.code !== 'EADDRINUSE') throw e;
+  if (e.code !== 'EADDRINUSE' && e.code !== 'EACCES') throw e;
   console.log(`Interfața rulează deja: ${url}`);
   if (process.argv.includes('--open')) openBrowser();
   setTimeout(() => process.exit(0), 500);
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Interfața radarului: ${url}  (Ctrl+C pentru oprire)`);
+  console.log(BEHIND_IIS ? `Pornit sub IIS (port intern ${PORT}), interfața: ${url}` : `Interfața radarului: ${url}  (Ctrl+C pentru oprire)`);
   if (process.argv.includes('--open')) openBrowser();
   // --run-on-start: o rulare a radarului imediat după pornire (folosit de programarea de la logare)
   if (process.argv.includes('--run-on-start')) setTimeout(() => startRun('startup'), 10e3);

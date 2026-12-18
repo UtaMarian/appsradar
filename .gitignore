@@ -6,6 +6,9 @@ data/
 rezultate/
 *.log
 
+# Configurația IIS generată de instaleaza-iis.ps1 (conține căile de pe acest calculator)
+iis/
+
 # Secrete (parola de aplicație pentru email)
 email.json
 .env
